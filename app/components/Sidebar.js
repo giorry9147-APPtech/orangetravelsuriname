@@ -34,6 +34,16 @@ export default function Sidebar() {
         ))}
       </nav>
       <div className="sidebar-foot">
+        <button
+          className="btn ghost sm"
+          style={{ width: "100%", justifyContent: "center", marginBottom: 8 }}
+          onClick={async () => {
+            await fetch("/api/auth/logout", { method: "POST" });
+            window.location.href = "/login";
+          }}
+        >
+          Uitloggen
+        </button>
         <b style={{ color: "#475467" }}>Hybride architectuur</b>
         <br />
         AI-agent · middleware · CRM-kern

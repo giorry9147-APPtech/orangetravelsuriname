@@ -6,6 +6,17 @@ export const dynamic = "force-dynamic";
 
 const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || "orange-travel-demo";
 
+// Best-effort rate limiting (per instance) tegen misbruik van de publieke,
+// AI-triggerende webhook. Max 20 berichten per minuut per IP.
+const hits = new Map();
+function rateLimited(ip) {
+  const now = Date.now();
+  const arr = (hits.get(ip) || []).filter((t) => now - t < 60000);
+  arr.push(now);
+  hits.set(ip, arr);
+  return arr.length > 20;
+}
+
 // Meta webhook-verificatie
 export async function GET(req) {
   const { searchParams } = new URL(req.url);
@@ -20,6 +31,10 @@ export async function GET(req) {
 
 // Inkomend WhatsApp-bericht (Meta-formaat of simpel demo-formaat)
 export async function POST(req) {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || "local";
+  if (rateLimited(ip)) {
+    return Response.json({ error: "te veel verzoeken" }, { status: 429 });
+  }
   await ready();
   const body = await req.json().catch(() => ({}));
 
