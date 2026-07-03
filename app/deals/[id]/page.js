@@ -173,6 +173,15 @@ export default function DealDetail({ params }) {
     load();
   }
 
+  async function sendDoc(docId) {
+    const r = await fetch(`/api/documents/${docId}/send`, { method: "POST" });
+    const d = await r.json();
+    await load();
+    if (d.link && !d.delivered) {
+      alert(`Deel-link (geen gekoppeld gesprek):\n${d.link}`);
+    }
+  }
+
   if (!deal) return <div className="content">Laden…</div>;
   const curStep = FLOW.indexOf(deal.status);
 
@@ -348,16 +357,20 @@ export default function DealDetail({ params }) {
                       <td>
                         <span className="pill orange">{DOC_LABEL[d.type] || d.type}</span> <b>{d.number}</b>
                         {d.synced_quickbooks && <span className="pill green" style={{ marginLeft: 6, fontSize: 10 }}>QuickBooks ✓</span>}
+                        {d.sent_at && <span className="pill blue" style={{ marginLeft: 6, fontSize: 10 }}>verzonden</span>}
                         <div className="muted" style={{ fontSize: 12 }}>{d.created_at}</div>
                       </td>
                       <td style={{ textAlign: "right" }}>
                         <div className="row" style={{ gap: 6, justifyContent: "flex-end" }}>
                           {d.type === "factuur" && !d.synced_quickbooks && (
                             <button className="btn ghost sm" onClick={() => syncQb(d.id)} title="Sync deze factuur naar QuickBooks">
-                              ↗ QuickBooks
+                              QuickBooks
                             </button>
                           )}
-                          <a className="btn ghost sm" href={`/documents/${d.id}`} target="_blank">Openen →</a>
+                          <button className="btn sm" onClick={() => sendDoc(d.id)} title="Stuur dit document naar de klant (in het gesprek)">
+                            {d.sent_at ? "Opnieuw sturen" : "Verstuur naar klant"}
+                          </button>
+                          <a className="btn ghost sm" href={`/documents/${d.id}`} target="_blank">Openen</a>
                         </div>
                       </td>
                     </tr>

@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { q, one, ready } from "@/lib/db";
 import { COMPANY } from "@/lib/knowledge";
 
@@ -81,9 +82,10 @@ export async function POST(req, { params }) {
     payload.tourTerms = "Volg altijd de instructies van de lokale gids. Respecteer natuur en inheemse gemeenschappen.";
   }
 
+  const shareToken = crypto.randomBytes(16).toString("hex");
   const rows = await q(
-    "INSERT INTO documents (deal_id, type, number, payload) VALUES ($1,$2,$3,$4) RETURNING id",
-    [params.id, type, number, JSON.stringify(payload)]
+    "INSERT INTO documents (deal_id, type, number, payload, share_token) VALUES ($1,$2,$3,$4,$5) RETURNING id",
+    [params.id, type, number, JSON.stringify(payload), shareToken]
   );
 
   const newStatus = NEXT_STATUS[type];

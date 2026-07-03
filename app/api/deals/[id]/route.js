@@ -14,7 +14,7 @@ export async function GET(_req, { params }) {
     [params.id]
   );
   const documents = await q(
-    `SELECT id, deal_id, type, number, synced_quickbooks,
+    `SELECT id, deal_id, type, number, synced_quickbooks, share_token, sent_at,
        to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS') AS created_at
      FROM documents WHERE deal_id = $1 ORDER BY id DESC`,
     [params.id]
