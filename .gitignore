@@ -1,0 +1,12 @@
+node_modules
+.next
+.env.local
+data/*.db
+data/*.db-*
+.vercel
+
+# Lokale Claude Code config
+.claude/settings.local.json
+
+# Word temp/lock-bestanden
+~$*
