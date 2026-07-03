@@ -7,7 +7,7 @@
 //
 // Start:  npm install  &&  npm start   (scan de QR met je telefoon)
 
-import { makeWASocket, useMultiFileAuthState, DisconnectReason } from "@whiskeysockets/baileys";
+import { makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, Browsers } from "@whiskeysockets/baileys";
 import qrcode from "qrcode-terminal";
 import pino from "pino";
 
@@ -19,9 +19,27 @@ const logger = pino({ level: "silent" });
 const jidToPhone = (jid) => "+" + jid.split("@")[0];
 const phoneToJid = (phone) => String(phone).replace(/[^\d]/g, "") + "@s.whatsapp.net";
 
+let starting = false;
 async function start() {
+  if (starting) return;
+  starting = true;
   const { state, saveCreds } = await useMultiFileAuthState("auth");
-  const sock = makeWASocket({ auth: state, logger });
+
+  // Actuele WhatsApp-Web-versie ophalen (voorkomt directe verbroken verbinding)
+  let version;
+  try {
+    ({ version } = await fetchLatestBaileysVersion());
+  } catch {
+    /* geen internet naar de versie-service — Baileys gebruikt de gebundelde versie */
+  }
+
+  const sock = makeWASocket({
+    auth: state,
+    version,
+    logger,
+    browser: Browsers.appropriate("Orange Travel"),
+  });
+  starting = false;
 
   sock.ev.on("creds.update", saveCreds);
 
@@ -35,8 +53,8 @@ async function start() {
     if (connection === "close") {
       const code = lastDisconnect?.error?.output?.statusCode;
       const reconnect = code !== DisconnectReason.loggedOut;
-      console.log("⚠️  Verbinding gesloten." + (reconnect ? " Opnieuw verbinden…" : " Uitgelogd — verwijder de 'auth'-map en scan opnieuw."));
-      if (reconnect) start();
+      console.log(`⚠️  Verbinding gesloten${code ? " (code " + code + ")" : ""}.` + (reconnect ? " Opnieuw verbinden over 3s…" : " Uitgelogd — verwijder de 'auth'-map en scan opnieuw."));
+      if (reconnect) setTimeout(start, 3000);
     }
   });
 
