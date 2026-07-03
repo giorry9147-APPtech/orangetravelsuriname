@@ -1,5 +1,6 @@
 import { q, one, ready } from "@/lib/db";
 import { generateAiReply, hasApiKey } from "@/lib/anthropic";
+import { sendWhatsApp } from "@/lib/whatsapp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -86,6 +87,8 @@ export async function POST(req) {
       reply = await generateAiReply(history);
       await q("INSERT INTO messages (conversation_id, role, body) VALUES ($1,'ai',$2)", [conv.id, reply]);
       await q("UPDATE conversations SET last_message_at = now() WHERE id = $1", [conv.id]);
+      // Stuur het AI-antwoord ook echt terug over WhatsApp (indien live gekoppeld)
+      if (from) await sendWhatsApp(from, reply);
     } catch {
       reply = null;
     }

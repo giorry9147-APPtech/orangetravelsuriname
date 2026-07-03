@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { q, one, ready } from "@/lib/db";
+import { sendWhatsApp, whatsappConfigured } from "@/lib/whatsapp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,13 +35,21 @@ export async function POST(req, { params }) {
   const text = `Hallo${deal?.customer_name ? " " + deal.customer_name : ""}, hierbij je ${label} (${doc.number}) van Orange Travel:\n${link}\n\nJe kunt het openen, downloaden en printen. Vragen? Reageer gerust hier.`;
 
   let delivered = false;
+  let channel = null;
   if (deal?.conversation_id) {
+    const conv = await one("SELECT channel, customer_contact FROM conversations WHERE id = $1", [deal.conversation_id]);
+    // Log het bericht in het gesprek (unified inbox)
     await q("INSERT INTO messages (conversation_id, role, body) VALUES ($1,'agent',$2)", [deal.conversation_id, text]);
     await q("UPDATE conversations SET last_message_at = now() WHERE id = $1", [deal.conversation_id]);
     delivered = true;
+    channel = conv?.channel;
+    // Verstuur ook echt over WhatsApp als dat kanaal is en het live gekoppeld is
+    if (conv?.channel === "whatsapp" && conv?.customer_contact && whatsappConfigured()) {
+      await sendWhatsApp(conv.customer_contact, text);
+    }
   }
 
   await q("UPDATE documents SET sent_at = now() WHERE id = $1", [doc.id]);
 
-  return Response.json({ ok: true, link, delivered });
+  return Response.json({ ok: true, link, delivered, channel, whatsappLive: whatsappConfigured() });
 }
