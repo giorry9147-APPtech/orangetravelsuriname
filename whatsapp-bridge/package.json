@@ -1,0 +1,15 @@
+{
+  "name": "orange-travel-whatsapp-bridge",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Gratis WhatsApp-koppeling (QR-scan) die inkomende berichten naar de Orange Travel app stuurt en AI-antwoorden terugstuurt.",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.9",
+    "pino": "^9.5.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}

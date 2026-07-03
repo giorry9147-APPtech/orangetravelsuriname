@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { q, one, ready } from "@/lib/db";
-import { sendWhatsApp, whatsappConfigured } from "@/lib/whatsapp";
+import { deliverWhatsApp } from "@/lib/whatsapp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,13 +43,13 @@ export async function POST(req, { params }) {
     await q("UPDATE conversations SET last_message_at = now() WHERE id = $1", [deal.conversation_id]);
     delivered = true;
     channel = conv?.channel;
-    // Verstuur ook echt over WhatsApp als dat kanaal is en het live gekoppeld is
-    if (conv?.channel === "whatsapp" && conv?.customer_contact && whatsappConfigured()) {
-      await sendWhatsApp(conv.customer_contact, text);
+    // Ook echt over WhatsApp bezorgen (officiële API óf via de gratis QR-bridge/outbox)
+    if (conv?.channel === "whatsapp" && conv?.customer_contact) {
+      await deliverWhatsApp(conv.customer_contact, text);
     }
   }
 
   await q("UPDATE documents SET sent_at = now() WHERE id = $1", [doc.id]);
 
-  return Response.json({ ok: true, link, delivered, channel, whatsappLive: whatsappConfigured() });
+  return Response.json({ ok: true, link, delivered, channel });
 }

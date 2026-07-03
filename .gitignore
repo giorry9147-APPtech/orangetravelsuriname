@@ -10,3 +10,8 @@ data/*.db-*
 
 # Word temp/lock-bestanden
 ~$*
+
+# WhatsApp-bridge: sessie & deps nooit committen
+whatsapp-bridge/node_modules
+whatsapp-bridge/auth
+whatsapp-bridge/.env

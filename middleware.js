@@ -25,6 +25,7 @@ function isPublic(pathname) {
     pathname === "/login" ||
     pathname.startsWith("/api/auth") ||
     pathname.startsWith("/api/whatsapp/webhook") || // Meta moet hierbij
+    pathname.startsWith("/api/whatsapp/outbox") || // QR-bridge haalt hier uitgaande berichten op
     pathname.startsWith("/api/public") || // publieke deel-links
     pathname.startsWith("/d/") || // publieke documentweergave voor de klant
     pathname.startsWith("/sign") // klant ondertekent reisvoorwaarden
