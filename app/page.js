@@ -2,18 +2,20 @@ import { q, one, ready } from "@/lib/db";
 import { hasApiKey } from "@/lib/anthropic";
 import Link from "next/link";
 import DashTopActions from "./components/DashTopActions";
+import Icon, { CHANNEL_ICON } from "./components/Icon";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const CHAN = {
-  whatsapp: { cls: "whatsapp", g: "💬" },
-  email: { cls: "email", g: "✉️" },
-  instagram: { cls: "instagram", g: "📷" },
-  webform: { cls: "webform", g: "🌐" },
-  phone: { cls: "phone", g: "📞" },
-  agent: { cls: "phone", g: "📞" },
+  whatsapp: { cls: "whatsapp", icon: "whatsapp" },
+  email: { cls: "email", icon: "mail" },
+  instagram: { cls: "instagram", icon: "instagram" },
+  webform: { cls: "webform", icon: "globe" },
+  phone: { cls: "phone", icon: "phone" },
+  agent: { cls: "phone", icon: "phone" },
 };
+const FUNNEL_COLOR = { blue: "#2563eb", amber: "#d9a017", orange: "#ea580c", green: "#1f9d57" };
 
 function ago(s) {
   if (!s) return "";
@@ -90,10 +92,10 @@ export default async function Dashboard() {
   const sum = (arr) => arr.reduce((s, k) => s + (sm[k] || 0), 0);
   const totalDeals = sum(["aanvraag", "offerte", "factuur", "voucher", "reservering"]);
   const funnel = [
-    { label: "Aanvraag", ico: "🗂", color: "blue", n: totalDeals },
-    { label: "Offerte", ico: "📄", color: "amber", n: sum(["offerte", "factuur", "voucher", "reservering"]) },
-    { label: "Factuur", ico: "🧾", color: "orange", n: sum(["factuur", "voucher", "reservering"]) },
-    { label: "Voucher · reservering", ico: "🎫", color: "green", n: sum(["voucher", "reservering"]) },
+    { label: "Aanvraag", color: "blue", n: totalDeals },
+    { label: "Offerte", color: "amber", n: sum(["offerte", "factuur", "voucher", "reservering"]) },
+    { label: "Factuur", color: "orange", n: sum(["factuur", "voucher", "reservering"]) },
+    { label: "Voucher · reservering", color: "green", n: sum(["voucher", "reservering"]) },
   ];
   const maxN = Math.max(1, ...funnel.map((f) => f.n));
 
@@ -125,12 +127,12 @@ export default async function Dashboard() {
           <Link className="kpi" href="/inbox">
             <div className="klabel">Nieuwe aanvragen</div>
             <div className="kval">{totalConvs}</div>
-            <div className="kdelta up">↗ {todayConvs} vandaag</div>
+            <div className="kdelta up"><Icon name="trend-up" size={14} /> {todayConvs} vandaag</div>
           </Link>
           <Link className="kpi" href="/inbox">
             <div className="klabel">Gem. reactietijd</div>
             <div className="kval">{rVal}<span> {rUnit}</span></div>
-            <div className="kdelta down">↘ was 6 uur</div>
+            <div className="kdelta down"><Icon name="trend-down" size={14} /> was 6 uur</div>
           </Link>
           <Link className="kpi" href="/inbox">
             <div className="klabel">AI afgehandeld</div>
@@ -140,7 +142,7 @@ export default async function Dashboard() {
           <Link className="kpi" href="/deals">
             <div className="klabel">Open boekingen</div>
             <div className="kval">{openDeals}</div>
-            <div className="kdelta warn">⏱ {pendingLodges} wachten op lodge</div>
+            <div className="kdelta warn"><Icon name="clock" size={14} /> {pendingLodges} wachten op lodge</div>
           </Link>
         </div>
 
@@ -155,7 +157,7 @@ export default async function Dashboard() {
             const b = badgeFor(c);
             return (
               <Link key={c.id} href={`/inbox?c=${c.id}`} className="lead">
-                <div className={`chan-ic ${ch.cls}`}>{ch.g}</div>
+                <div className={`chan-ic ${ch.cls}`}><Icon name={ch.icon} size={19} /></div>
                 <div className="lbody">
                   <div className="lname">{c.customer_name}</div>
                   <div className="lsub">{c.subject}</div>
@@ -179,7 +181,10 @@ export default async function Dashboard() {
               {funnel.map((f) => (
                 <div className="pl" key={f.label}>
                   <div className="pl-top">
-                    <span className="pl-l">{f.ico} {f.label}</span>
+                    <span className="pl-l">
+                      <span style={{ width: 8, height: 8, borderRadius: 2, background: FUNNEL_COLOR[f.color], display: "inline-block" }} />
+                      {f.label}
+                    </span>
                     <b>{f.n}</b>
                   </div>
                   <div className={`pbar ${f.color}`}>

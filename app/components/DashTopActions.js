@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Icon from "./Icon";
 
 export default function DashTopActions() {
   const router = useRouter();
@@ -10,7 +11,7 @@ export default function DashTopActions() {
   return (
     <div className="dr">
       <button className="date-pill" onClick={() => router.refresh()} title="Ververs live data">
-        📅 {today}
+        <Icon name="calendar" size={15} /> {today}
       </button>
       <div style={{ position: "relative" }}>
         <button className="avatar" onClick={() => setOpen((o) => !o)} title="Profiel">XR</button>
@@ -26,8 +27,8 @@ export default function DashTopActions() {
                 </div>
               </div>
               <div className="am-sep" />
-              <button className="am-item" onClick={() => { router.refresh(); setOpen(false); }}>
-                ↻ Ververs live data
+              <button className="am-item" onClick={() => { router.refresh(); setOpen(false); }} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <Icon name="refresh" size={15} /> Ververs live data
               </button>
               <a className="am-item" href="/inbox">💬 Naar inbox</a>
               <a className="am-item" href="/deals">📋 Naar deals</a>

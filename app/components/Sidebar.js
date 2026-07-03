@@ -1,14 +1,15 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Icon from "./Icon";
 
 const LINKS = [
-  { href: "/", label: "Dashboard", ico: "▦" },
-  { href: "/inbox", label: "Unified Inbox", ico: "💬" },
-  { href: "/whatsapp", label: "WhatsApp demo", ico: "🟢" },
-  { href: "/deals", label: "Deals & Documenten", ico: "📋" },
-  { href: "/register", label: "ONLINE-register", ico: "📇" },
-  { href: "/suppliers", label: "Beschikbaarheid", ico: "🏕" },
+  { href: "/", label: "Dashboard", icon: "dashboard" },
+  { href: "/inbox", label: "Unified Inbox", icon: "inbox" },
+  { href: "/whatsapp", label: "WhatsApp", icon: "whatsapp" },
+  { href: "/deals", label: "Deals & Documenten", icon: "deals" },
+  { href: "/register", label: "ONLINE-register", icon: "register" },
+  { href: "/suppliers", label: "Beschikbaarheid", icon: "availability" },
 ];
 
 export default function Sidebar() {
@@ -27,13 +28,13 @@ export default function Sidebar() {
         <div className="nav-label">Operatie</div>
         {LINKS.map((l) => (
           <Link key={l.href} href={l.href} className={isActive(l.href) ? "active" : ""}>
-            <span className="ico">{l.ico}</span>
+            <span className="ico"><Icon name={l.icon} size={17} /></span>
             {l.label}
           </Link>
         ))}
       </nav>
       <div className="sidebar-foot">
-        <b style={{ color: "#8a8175" }}>Hybride architectuur</b>
+        <b style={{ color: "#475467" }}>Hybride architectuur</b>
         <br />
         AI-agent · middleware · CRM-kern
       </div>
