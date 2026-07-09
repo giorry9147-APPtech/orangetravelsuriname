@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { TOURS } from "@/lib/knowledge";
 
 const FLOW = ["aanvraag", "offerte", "factuur", "voucher", "reservering"];
 const DOC_LABEL = {
@@ -25,18 +24,21 @@ export default function DealDetail({ params }) {
   const router = useRouter();
   const [deal, setDeal] = useState(null);
   const [suppliers, setSuppliers] = useState([]);
+  const [trips, setTrips] = useState([]);
   const [item, setItem] = useState({ description: "", qty: 1, unit_price: 0, supplier_id: "" });
   const [busy, setBusy] = useState(false);
   const [qing, setQing] = useState(false);
   const [payMethod, setPayMethod] = useState(PAY_METHODS[0]);
 
   async function load() {
-    const [dr, sr] = await Promise.all([
+    const [dr, sr, tr] = await Promise.all([
       fetch(`/api/deals/${id}`, { cache: "no-store" }),
       fetch(`/api/suppliers`, { cache: "no-store" }),
+      fetch(`/api/trips`, { cache: "no-store" }),
     ]);
     setDeal(await dr.json());
     setSuppliers(await sr.json());
+    setTrips((await tr.json()).filter((t) => t.active));
   }
   useEffect(() => {
     load();
@@ -65,7 +67,7 @@ export default function DealDetail({ params }) {
   }
 
   function quickAdd(tour) {
-    setItem({ description: tour.name, qty: deal?.pax || tour.minPax, unit_price: tour.pricePerPersonUSD, supplier_id: "" });
+    setItem({ description: tour.name, qty: deal?.pax || tour.min_pax, unit_price: tour.price_per_person_usd, supplier_id: "" });
   }
 
   async function genDoc(type) {
@@ -169,7 +171,10 @@ export default function DealDetail({ params }) {
   }
 
   async function syncQb(docId) {
-    await fetch(`/api/documents/${docId}/quickbooks`, { method: "POST" });
+    const r = await fetch(`/api/documents/${docId}/quickbooks`, { method: "POST" });
+    const d = await r.json();
+    if (!r.ok) alert(d.error || "QuickBooks-sync mislukt");
+    else if (d.live) alert(`Factuur ${d.number} is in QuickBooks aangemaakt (${d.ref}).`);
     load();
   }
 
@@ -289,8 +294,8 @@ export default function DealDetail({ params }) {
             <div className="mt">
               <label>Snel toevoegen uit tourcatalogus</label>
               <div className="row" style={{ gap: 6 }}>
-                {TOURS.map((t) => (
-                  <button key={t.id} className="btn ghost sm" onClick={() => quickAdd(t)} title={`$${t.pricePerPersonUSD} p.p.`}>
+                {trips.map((t) => (
+                  <button key={t.id} className="btn ghost sm" onClick={() => quickAdd(t)} title={`$${t.price_per_person_usd} p.p.`}>
                     + {t.name.split(" — ")[0]}
                   </button>
                 ))}

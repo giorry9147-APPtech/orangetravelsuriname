@@ -88,6 +88,13 @@ export default function Icon({ name, size = 18, strokeWidth = 1.8, style, classN
           <path d="M5 4h3l2 5-2 1.5a11 11 0 0 0 5 5L16 13l5 2v3a2 2 0 0 1-2 2 16 16 0 0 1-14-14 2 2 0 0 1 2-2z" />
         </svg>
       );
+    case "map":
+      return (
+        <svg {...p}>
+          <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" />
+          <path d="M9 4v14M15 6v14" />
+        </svg>
+      );
     case "calendar":
       return (
         <svg {...p}>

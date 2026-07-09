@@ -7,13 +7,21 @@ const LINKS = [
   { href: "/", label: "Dashboard", icon: "dashboard" },
   { href: "/inbox", label: "Unified Inbox", icon: "inbox" },
   { href: "/whatsapp", label: "WhatsApp", icon: "whatsapp" },
+  { href: "/webform", label: "Webformulier", icon: "globe" },
+  { href: "/trips", label: "Trips & Catalogus", icon: "map" },
   { href: "/deals", label: "Deals & Documenten", icon: "deals" },
   { href: "/register", label: "ONLINE-register", icon: "register" },
   { href: "/suppliers", label: "Beschikbaarheid", icon: "availability" },
+  { href: "/koppelingen", label: "Koppelingen", icon: "refresh" },
 ];
+
+// Publieke routes tonen de app-sidebar niet (login, klant-documenten,
+// ondertekenen, en het embedbare website-formulier).
+const HIDE_ON = ["/login", "/f", "/d/", "/sign"];
 
 export default function Sidebar() {
   const path = usePathname();
+  if (HIDE_ON.some((p) => path === p || path.startsWith(p))) return null;
   const isActive = (href) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
     <aside className="sidebar">

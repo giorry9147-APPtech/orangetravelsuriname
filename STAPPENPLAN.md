@@ -9,6 +9,7 @@ Laatst bijgewerkt tijdens de bouw. `[x]` = gedaan, `[ ]` = te doen.
 - [x] Next.js-app + database, huisstijl/UI, dashboard
 - [x] **Unified inbox** (WhatsApp, e-mail, Instagram, webform, telefoon, agent)
 - [x] **Live Claude RAG-agent** (24/7, gegrond in kennisbank)
+- [x] **Trips-beheer** (`/trips`): reisbureau beheert de tourcatalogus zelf in de database; AI leest live daaruit (geen code-deploy nodig voor nieuwe trips/prijzen)
 - [x] **AI-kwalificatie** (bestemming/data/pax/budget uit gesprek → deal)
 - [x] **Deal-flow** aanvraag → offerte → factuur → voucher → reservering
 - [x] **Documenten**: offerte, factuur, voucher, reisvoorwaarden, meeneemlijst (print/PDF)
@@ -43,15 +44,17 @@ Laatst bijgewerkt tijdens de bouw. `[x]` = gedaan, `[ ]` = te doen.
 - [ ] Message-templates goedkeuren (voor berichten buiten het 24-uursvenster)
 
 ### 4b. Live kanalen
-- [ ] **Webformulier** (public intake-endpoint + embed-snippet) — kan ik nu al bouwen, geen account
+- [x] **Webformulier** (public intake-endpoint `/api/public/intake` + embedbaar formulier `/f` + beheerpagina `/webform` met kopieerbare iframe-snippet; landt als `webform`-gesprek in de inbox met direct AI-antwoord)
 - [ ] **Instagram/Facebook** via Meta Graph-webhook (code) + jij: Meta-app + IG-Business-account
 - [ ] **E-mail** inbound via provider (SendGrid/Mailgun inbound of Gmail-API) + jij: account/domein
 
-### 4c. QuickBooks (echte OAuth)
-- [ ] OAuth2-flow (connect/callback) + tokenopslag (code)
-- [ ] Factuur-push via QuickBooks Online Invoice-API (code)
-- [ ] Jij: QuickBooks-app op developer.intuit.com → `client_id`, `client_secret`, redirect-URI
-- [ ] Jij: QuickBooks Online-bedrijfsaccount koppelen
+### 4c. QuickBooks (echte OAuth) — *code klaar, demo-safe*
+- [x] OAuth2-flow (connect/callback) + tokenopslag (`lib/quickbooks.js`, tokens in `app_settings`, auto-refresh)
+- [x] Factuur-push via QuickBooks Online Invoice-API (find/create klant+item → invoice; valt terug op demo-stub zonder keys)
+- [x] Beheerpagina `/koppelingen` (verbind/verbreek + status) + sidebar-link
+- [ ] Jij: QuickBooks-app op developer.intuit.com → `client_id`, `client_secret`, redirect-URI (`<domein>/api/quickbooks/callback`)
+- [ ] Jij: `QUICKBOOKS_CLIENT_ID` + `QUICKBOOKS_CLIENT_SECRET` (+ evt. `QUICKBOOKS_ENV`) aanleveren → ik zet ze op Vercel
+- [ ] Jij: op `/koppelingen` klikken "Koppel QuickBooks" en QuickBooks Online-bedrijf koppelen
 
 ## FASE 5 — Betalingen (bewust uitgesteld — juridisch/fiscaal traject)
 - [ ] Buitenlandse entiteit (Stripe Atlas) of Merchant-of-Record
